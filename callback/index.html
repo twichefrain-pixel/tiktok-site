@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>brief-clipper · Autorización de TikTok</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  #code {
+    font: 700 clamp(18px, 3.2vw, 30px)/1.35 ui-monospace, Consolas, monospace;
+    word-break: break-all; background: #111; color: #fff; border-radius: 12px;
+    padding: 22px; margin: 18px 0; user-select: all;
+  }
+  button {
+    font: 700 20px system-ui, sans-serif; padding: 14px 34px; border: 0; border-radius: 10px;
+    background: #fe2c55; color: #fff; cursor: pointer;
+  }
+  button:active { transform: scale(.97); }
+  .err { color: #b00020; font-weight: 700; }
+  .hint { color: #555; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Autorización de TikTok</h1>
+  <div id="ok" hidden>
+    <p>Copia este código y pégalo en la consola de brief-clipper:</p>
+    <div id="code"></div>
+    <button id="copy" type="button">Copiar</button>
+    <p class="hint">El código caduca en unos minutos y solo sirve una vez.</p>
+  </div>
+  <div id="fail" hidden>
+    <p class="err" id="errmsg"></p>
+    <p class="hint">Vuelve a la consola y ejecuta el login de nuevo.</p>
+  </div>
+</main>
+<script>
+  // Todo ocurre en tu navegador: la página no envía el código a ningún sitio.
+  const q = new URLSearchParams(location.search);
+  const code = q.get("code");
+  if (code) {
+    document.getElementById("ok").hidden = false;
+    document.getElementById("code").textContent = code;
+    const btn = document.getElementById("copy");
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch (e) {
+        const r = document.createRange();
+        r.selectNodeContents(document.getElementById("code"));
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        document.execCommand("copy");
+      }
+      btn.textContent = "¡Copiado! ✓";
+      setTimeout(() => (btn.textContent = "Copiar"), 2000);
+    });
+  } else {
+    document.getElementById("fail").hidden = false;
+    const err = q.get("error");
+    document.getElementById("errmsg").textContent = err
+      ? "TikTok devolvió un error: " + err + (q.get("error_description") ? " — " + q.get("error_description") : "")
+      : "No llegó ningún código en la URL.";
+  }
+</script>
+</body>
+</html>
